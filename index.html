@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>外星人的五件寶物</title>
+<link rel="icon" type="image/x-icon" href="favicon.png"/>
 <meta name="claude:search" content="一款中文文字探索小遊戲。外星人要毀滅世界，玩家在各種氣候帶旅行與探險，管理飽足、水分、生命，蒐集五件稀有道具獻給外星人。像是生存類文字冒險或 roguelike 小遊戲。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -51,6 +52,12 @@ button.b2{background:var(--wt)}
 #ov,#ov2,#ov3{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
 #ov>div,#ov2>div,#ov3>div{max-height:92vh;overflow:auto;background:var(--card);border-radius:14px;padding:24px;max-width:340px;text-align:center}
 #ov h2,#ov2 h2,#ov3 h2{margin:0 0 8px}
+#tb{position:fixed;inset:0;z-index:14;display:none}#tb.dim{background:rgba(0,0,0,.72)}
+#tr{position:fixed;z-index:15;display:none;border-radius:12px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.72),0 0 0 3px #ffd54a,0 0 14px 4px rgba(255,213,74,.8);transition:all .25s}
+#tt{position:fixed;left:50%;transform:translateX(-50%);width:min(320px,calc(100vw - 32px));box-sizing:border-box;z-index:17;display:none;background:var(--card);color:var(--fg);border:2px solid #ffd54a;border-radius:12px;padding:16px}
+#tt p{margin:0 0 12px;font-size:15px;line-height:1.7}
+#tutbtn{background:#a8d8b9;color:#1d3a2a}
+body.tut #hb{display:none}body.tut #bk{z-index:16}
 </style>
 </head>
 <body class="home">
@@ -58,27 +65,29 @@ button.b2{background:var(--wt)}
 <h1>👽 外星人的五件寶物</h1>
 <div class="sub">世界即將毀滅，蒐集五件寶物獻給外星人吧！<span class="vb" id="ver"></span></div>
 <div class="card"><b>選擇模式</b><div class="mm">
+<button id="tutbtn" onclick="goTut()">🎓 新手教學<small>讓前輩帶著你認識遊戲玩法</small></button>
 <button onclick="goSolo()">🧭 單人探索<small>獨自旅行探險，成為世界的英雄。</small></button>
 <button disabled>⚔️ 模擬競爭對手<small>尚未開放，敬請期待。</small></button>
 </div></div>
 <div class="card" style="margin-top:16px"><b>📢 最新消息</b><div id="news"></div></div>
 </section>
 <main>
-<h1>👽 外星人的五件寶物</h1>
-<div class="sub">蒐集外星人鍾情的五件寶物獻給祂，世界才得救。</div>
-<div class="card">
+<div id="t-head"><h1>👽 外星人的五件寶物</h1>
+<div class="sub">蒐集外星人鍾情的五件寶物獻給祂，世界才得救。</div></div>
+<div class="card" id="t-stat">
  <div class="top"><span id="loc"></span><span id="day"></span></div>
  <div class="row"><b>生命</b><div class="bar"><i id="bhp" style="background:var(--hp)"></i></div><span id="vhp"></span></div>
  <div class="row"><b>飽足</b><div class="bar"><i id="bfd" style="background:var(--fd)"></i></div><span id="vfd"></span></div>
  <div class="row"><b>水分</b><div class="bar"><i id="bwt" style="background:var(--wt)"></i></div><span id="vwt"></span></div>
 </div>
-<div class="card"><div class="items" id="items"></div></div>
+<div class="card" id="t-items"><div class="items" id="items"></div></div>
 <div id="scene"><div class="em" id="sem"></div><div class="nm" id="sname"></div><div class="ds" id="sdesc"></div></div>
-<div class="btns"><button onclick="act('travel')">🧭 旅行<kbd>1</kbd></button><button class="b2" onclick="act('explore')">🔍 探險<kbd>2</kbd></button></div>
-<div class="card" style="margin-top:12px"><div id="log"></div></div>
+<div class="btns" id="t-btns"><button id="bt1" onclick="act('travel')">🧭 旅行<kbd>1</kbd></button><button id="bt2" class="b2" onclick="act('explore')">🔍 探險<kbd>2</kbd></button></div>
+<div class="card" id="t-log" style="margin-top:12px"><div id="log"></div></div>
 </main>
 <button id="bk" onclick="askHome()">← 首頁</button>
 <button id="hb" onclick="askHint()" aria-label="提示">💡</button>
+<div id="tb"></div><div id="tr"></div><div id="tt"><p id="ttx"></p><button id="ttk" onclick="tutNext()">知道了</button></div>
 <div id="ov3"><div><h2 id="h3"></h2><div id="m3"></div><div class="btns" id="b3"></div></div></div>
 <div id="ov2"><div><h2>👽 外星人等得不耐煩了！</h2><p id="om2"></p><button onclick="closeWarn()">知道了</button></div></div>
 <div id="ov"><div><h2 id="ot"></h2><p id="om"></p><div id="card"></div><button onclick="init()">重新開始</button></div></div>
@@ -122,7 +131,7 @@ tun:['#D4DFE5','❄️','凍土一望無際，只有苔蘚貼著地面，風颳�
 ice:['#E5EAF0','🧊','白茫茫的冰原，冷得連呼吸都結霜，遠處有巨大的白色身影在晃動。']
 };
 var ITEMS=[['🌺','蘭花'],['🪲','聖甲蟲'],['👑','十字紋樣王冠'],['🦌','麋鹿角'],['🦣','永凍層長毛象牙']];
-var S,over,cur;
+var S,over,cur,TUT=false,tutWait=null,tf=null,ti=0;
 function clamp(v){return Math.max(0,Math.min(100,v))}
 function init(){S={hp:50,f:50,w:50,day:0,loc:'mon',got:[0,0,0,0,0],order:[],vis:{mon:1},stay:{},ev:{},low:0,hint:-1};over=false;
  document.getElementById('ov').style.display='none';document.getElementById('ov2').style.display='none';document.getElementById('ov3').style.display='none';
@@ -142,20 +151,21 @@ function pick(){var r=Math.random()*100,s=0,k;for(k in L){s+=L[k].p;if(r<s)retur
 function act(type){
  if(over)return;
  S.day++;
- if(type==='travel'){S.loc=pick();var l=L[S.loc];newDay('第'+S.day+'天：旅行到了「'+l.n+'」。');
+ if(type==='travel'){S.loc=TUT?'rain':pick();var l=L[S.loc];newDay('第'+S.day+'天：旅行到了「'+l.n+'」。');
   l.a.forEach(function(a){fx(a[0],a[1],a[2],a[3])})}
  else{var l=L[S.loc];newDay('第'+S.day+'天：在「'+l.n+'」探險。');
   var got=false;
-  if(l.it!==undefined&&!S.got[l.it]&&Math.random()<.1){S.got[l.it]=1;got=true;S.order.push(l.it);
+  if(l.it!==undefined&&!S.got[l.it]&&(TUT?tf==='item':Math.random()<.1)){S.got[l.it]=1;got=true;S.order.push(l.it);
    log('✨ 你找到了【'+ITEMS[l.it][1]+'】！',"i")}
-  if(!got){var e=l.e;if(Math.random()<e[1])fx(e[0],e[2],e[3],e[4]);else log('什麼事也沒發生。')}}
+  if(!got){var e=l.e;if(TUT?tf==='event':Math.random()<e[1])fx(e[0],e[2],e[3],e[4]);else log('什麼事也沒發生。')}}
  S.stay[S.loc]=(S.stay[S.loc]||0)+1;S.vis[S.loc]=1;
  if(DAILY_COST.f||DAILY_COST.w){S.f=clamp(S.f-DAILY_COST.f);S.w=clamp(S.w-DAILY_COST.w)}
  render();
  if(S.got.every(Boolean)){end('🎉 世界得救了！','你獻上五件寶物，外星人心滿意足地離開了。');showCard()}
  else if(S.hp<=0||S.f<=0||S.w<=0){var why=S.hp<=0?'生命耗盡':S.f<=0?'餓死了':'渴死了';
   end('💀 你死了','原因：'+why+'。存活 '+S.day+' 天，蒐集 '+S.got.filter(Boolean).length+'/5 件寶物。')}
- if(!over&&S.day%20===0)showWarn()}
+ if(!over&&S.day%20===0)showWarn();
+ if(TUT&&tutWait===type)tutNext()}
 var HINTS=[
 '旅人前輩斑駁的剪報：「……國家公園發現新品種蘭花，該地有數百種鳥類、蝴蝶、哺乳類動物，全年潮濕降雨豐沛，孕育出……」',
 '旅人前輩搜集的博物館摺頁：「……糞金龜將分辨滾成球狀推動並埋入地底，古埃及人便聯想太陽運行，賦予重生意味……」',
@@ -208,11 +218,12 @@ document.addEventListener('keydown',function(e){
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
  if(document.getElementById('ov2').style.display==='flex'){if(e.key==='Enter'||e.key===' ')closeWarn();return}
  if(over)return;
- if(document.body.classList.contains('home')||document.getElementById('ov3').style.display==='flex')return;
+ if(TUT||document.body.classList.contains('home')||document.getElementById('ov3').style.display==='flex')return;
  if(e.key==='1')act('travel');else if(e.key==='2')act('explore')});
 // ===== 版本與最新消息（更新時只改這一區）=====
-var VERSION='v0.2.0';
+var VERSION='v0.3.0';
 var NEWS=[ // 最新的放最上面
+ {d:'2026-12-11',t:'新手教學模式上線',b:'現在多了新手教學模式，讓前輩帶著你蒐集寶物。'},
  {d:'2026-12-11',t:'新增提示',b:'現在點選右上角的💡可以查看寶物線索。'},
  {d:'2026-12-10',t:'快來拯救世界吧',b:'外星人的五件寶物上線啦！'},
 ];
@@ -226,10 +237,59 @@ function closeAll(){['ov','ov2','ov3'].forEach(function(i){document.getElementBy
 function goSolo(){location.hash='solo'}
 function askHome(){if(over){location.hash='home';return}
  pop('🏠 回到首頁','<p>回到首頁會放棄目前進度，確定嗎？</p>',[['取消',closePop,1],['確定',function(){closePop();location.hash='home'}]])}
+function goTut(){location.hash='tutorial'}
+var TS=[
+{s:['t-head'],h:['t-head'],t:'偉大的冒險者，請蒐集五個寶物，拯救世界吧！'},
+{s:['t-stat'],h:['t-stat'],t:'這裡是你的生命數值，降到0的時候就輸了！'},
+{h:['t-stat'],t:'你可能會遭遇各種事件，讓你的生命數值增加或減少，請小心行動！'},
+{s:['t-items'],h:['t-items'],t:'外星人需要5件寶物，蒐集到的話會放進背包裡，現在你還沒找到任何寶物。'},
+{h:['t-items'],t:'這世界上每個寶物只會有1個，而且每個寶物只會出現在特定的地點。'},
+{s:['scene'],h:['scene'],t:'你現在在熱帶季風區'},
+{s:['t-btns','t-log'],h:['t-btns','t-log'],t:'點選旅行可以移動到下一個地點'},
+{h:['bt1'],a:'travel',t:'請點選「旅行」按鈕。'},
+{h:['t-stat'],t:'現在到了熱帶雨林，補充了水分、生命、飽足'},
+{s:['bt2'],h:['bt2'],t:'來看看這裡有沒有寶物吧'},
+{h:['bt2'],a:'explore',f:'event',t:'請點選「探險」按鈕。'},
+{h:['t-log'],t:'有機率觸發事件，請小心行動！這次沒找到寶物，再探險一次吧！'},
+{h:['bt2'],a:'explore',f:'item',t:'請再點選一次「探險」按鈕。'},
+{h:['t-items'],t:'好幸運！找到寶物了！不是每次都這麼幸運喔，在有可能出現寶物的地點多探險幾次吧！'},
+{t:'想想看這些寶物可能出現在哪裡，然後開始你的旅行找到所有的寶物吧！'}];
+var TIDS=['t-head','t-stat','t-items','scene','t-btns','t-log','bt2'];
+function gi(i){return document.getElementById(i)}
+function tutStart(){TIDS.forEach(function(i){gi(i).style.display='none'});
+ gi('t-btns').style.display='';gi('t-log').style.display='none';
+ S.hp=60;S.f=40;S.w=30;render();tutShow(0)}
+function tutEnd(){TIDS.forEach(function(i){gi(i).style.display=''});
+ gi('bt1').disabled=false;gi('bt2').disabled=false;tutWait=null;tf=null;
+ ['tb','tr','tt'].forEach(function(i){gi(i).style.display='none'})}
+function tutShow(i){var st=TS[i];if(!st){tutFinish();return}
+ ti=i;(st.s||[]).forEach(function(id){gi(id).style.display=''});
+ tf=st.f||null;tutWait=st.a||null;
+ gi('bt1').disabled=st.a!=='travel';gi('bt2').disabled=st.a!=='explore';
+ gi('ttx').textContent=st.t;gi('ttk').style.display=st.a?'none':'';
+ gi('ttk').textContent=i===TS.length-1?'完成':'知道了';
+ var tb=gi('tb');tb.style.display=st.a?'none':'block';tb.className=st.h?'':'dim';
+ gi('tt').style.display='block';
+ if(st.h)gi(st.h[0]).scrollIntoView({block:'nearest'});
+ tutPos()}
+function tutNext(){tutShow(ti+1)}
+function tutPos(){if(!TUT)return;var st=TS[ti];if(!st)return;
+ var tt=gi('tt'),tr=gi('tr'),H=window.innerHeight;
+ if(!st.h){tr.style.display='none';tt.style.top=Math.max(8,(H-tt.offsetHeight)/2)+'px';return}
+ var l=1e9,t=1e9,r=-1e9,b=-1e9;
+ st.h.forEach(function(id){var q=gi(id).getBoundingClientRect();l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom)});
+ l-=6;t-=6;r+=6;b+=6;
+ tr.style.display='block';tr.style.left=l+'px';tr.style.top=t+'px';tr.style.width=(r-l)+'px';tr.style.height=(b-t)+'px';
+ var h=tt.offsetHeight;
+ tt.style.top=((t+b)/2<H/2?Math.min(b+14,H-h-8):Math.max(8,t-14-h))+'px'}
+function tutFinish(){TUT=false;
+ ['tb','tr','tt'].forEach(function(i){gi(i).style.display='none'});
+ pop('🎓 教學完成','<p class="hq">新手教學結束了，回到首頁開始真正的冒險吧！</p>',[['回到首頁',function(){closePop();location.hash='home'}]])}
+window.addEventListener('resize',tutPos);window.addEventListener('scroll',tutPos);
 function route(){
- var solo=location.hash.slice(1)==='solo',b=document.body.classList;
- if(!solo){closeAll();b.add('home')}
- else if(b.contains('home')){b.remove('home');init()}}
+ var h=location.hash.slice(1),b=document.body.classList,play=h==='solo'||h==='tutorial',tu=h==='tutorial';
+ if(!play){tutEnd();TUT=false;b.remove('tut');closeAll();b.add('home');renderHome()}
+ else if(b.contains('home')||tu!==TUT){b.remove('home');tutEnd();TUT=tu;b.toggle('tut',tu);init();if(tu)tutStart()}}
 window.addEventListener('hashchange',route);
 renderHome();init();route();
 </script>
