@@ -32,17 +32,37 @@ kbd{font:inherit;font-size:12px;border:1px solid rgba(255,255,255,.6);border-rad
 .slot em{display:block;font-size:24px;font-style:normal;filter:grayscale(1);opacity:.3}
 .slot.on{border:1px solid var(--acc);color:var(--fg)}.slot.on em{filter:none;opacity:1}
 .btns{display:flex;gap:10px}
+#home{display:none;max-width:560px;margin:0 auto;padding:24px 16px}body.home #home{display:block}body.home main,body.home #hb,body.home #bk{display:none}
+body:not(.home) main{padding-top:56px}
+#home h1{font-size:28px;text-align:center;margin:12px 0 4px}#home .sub{text-align:center}
+.vb{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+.nw{padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6}.nw:first-child{border-top:0}.nw small{color:var(--mut);display:block}
+#news{max-height:220px;overflow-y:auto;margin-top:6px}
+.mm{display:flex;flex-direction:column;gap:10px;margin-top:10px}.mm button small{display:block;font-size:12px;opacity:.85;margin-top:2px;font-weight:400}
+button:disabled{background:#8a8f94;opacity:.5;cursor:not-allowed}
+#bk{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:10;flex:none;padding:9px 14px;font-size:13px;border-radius:999px;background:#555;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#hb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:10;flex:none;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;background:#8a5a00;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#ov3 .btns{margin-top:14px}#ov3 .hq{font-size:15px;line-height:1.7;text-align:left;margin:8px 0}
 button{flex:1;padding:14px;font-size:16px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
 button.b2{background:var(--wt)}
 #log{font-size:14px;line-height:1.6;max-height:260px;overflow-y:auto}
 .dg{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}.dg p{margin:0}.dg .dh{font-weight:700;margin-bottom:2px}
 .g{color:var(--acc)}.r{color:var(--bad)}.i{color:#b8860b;font-weight:600}
-#ov,#ov2{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
-#ov>div,#ov2>div{max-height:92vh;overflow:auto;background:var(--card);border-radius:14px;padding:24px;max-width:340px;text-align:center}
-#ov h2,#ov2 h2{margin:0 0 8px}
+#ov,#ov2,#ov3{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+#ov>div,#ov2>div,#ov3>div{max-height:92vh;overflow:auto;background:var(--card);border-radius:14px;padding:24px;max-width:340px;text-align:center}
+#ov h2,#ov2 h2,#ov3 h2{margin:0 0 8px}
 </style>
 </head>
-<body>
+<body class="home">
+<section id="home">
+<h1>👽 外星人的五件寶物</h1>
+<div class="sub">世界即將毀滅，蒐集五件寶物獻給外星人吧！<span class="vb" id="ver"></span></div>
+<div class="card"><b>選擇模式</b><div class="mm">
+<button onclick="goSolo()">🧭 單人探索<small>獨自旅行探險，成為世界的英雄。</small></button>
+<button disabled>⚔️ 模擬競爭對手<small>尚未開放，敬請期待。</small></button>
+</div></div>
+<div class="card" style="margin-top:16px"><b>📢 最新消息</b><div id="news"></div></div>
+</section>
 <main>
 <h1>👽 外星人的五件寶物</h1>
 <div class="sub">蒐集外星人鍾情的五件寶物獻給祂，世界才得救。</div>
@@ -57,6 +77,9 @@ button.b2{background:var(--wt)}
 <div class="btns"><button onclick="act('travel')">🧭 旅行<kbd>1</kbd></button><button class="b2" onclick="act('explore')">🔍 探險<kbd>2</kbd></button></div>
 <div class="card" style="margin-top:12px"><div id="log"></div></div>
 </main>
+<button id="bk" onclick="askHome()">← 首頁</button>
+<button id="hb" onclick="askHint()" aria-label="提示">💡</button>
+<div id="ov3"><div><h2 id="h3"></h2><div id="m3"></div><div class="btns" id="b3"></div></div></div>
 <div id="ov2"><div><h2>👽 外星人等得不耐煩了！</h2><p id="om2"></p><button onclick="closeWarn()">知道了</button></div></div>
 <div id="ov"><div><h2 id="ot"></h2><p id="om"></p><div id="card"></div><button onclick="init()">重新開始</button></div></div>
 <script>
@@ -98,11 +121,11 @@ dwc:['#D9D0B9','🏚️','乾冷的冬天，村莊的穀倉大門緊閉，沒有
 tun:['#D4DFE5','❄️','凍土一望無際，只有苔蘚貼著地面，風颳得臉生疼。'],
 ice:['#E5EAF0','🧊','白茫茫的冰原，冷得連呼吸都結霜，遠處有巨大的白色身影在晃動。']
 };
-var ITEMS=[['🌺','蘭花'],['🪲','聖甲蟲'],['💎','城堡遺跡大鑽石'],['🦌','麋鹿角'],['🦣','永凍層長毛象角']];
+var ITEMS=[['🌺','蘭花'],['🪲','聖甲蟲'],['👑','十字紋樣王冠'],['🦌','麋鹿角'],['🦣','永凍層長毛象牙']];
 var S,over,cur;
 function clamp(v){return Math.max(0,Math.min(100,v))}
-function init(){S={hp:50,f:50,w:50,day:0,loc:'mon',got:[0,0,0,0,0],order:[],vis:{mon:1},stay:{},ev:{},low:0};over=false;
- document.getElementById('ov').style.display='none';document.getElementById('ov2').style.display='none';
+function init(){S={hp:50,f:50,w:50,day:0,loc:'mon',got:[0,0,0,0,0],order:[],vis:{mon:1},stay:{},ev:{},low:0,hint:-1};over=false;
+ document.getElementById('ov').style.display='none';document.getElementById('ov2').style.display='none';document.getElementById('ov3').style.display='none';
  document.getElementById('log').innerHTML='';cur=null;
  log('世界即將被外星人毀滅！你從熱帶季風出發，去找祂鍾情的五件寶物吧。');render()}
 function grp(){cur=document.createElement('div');cur.className='dg';var d=document.getElementById('log');d.insertBefore(cur,d.firstChild)}
@@ -133,6 +156,23 @@ function act(type){
  else if(S.hp<=0||S.f<=0||S.w<=0){var why=S.hp<=0?'生命耗盡':S.f<=0?'餓死了':'渴死了';
   end('💀 你死了','原因：'+why+'。存活 '+S.day+' 天，蒐集 '+S.got.filter(Boolean).length+'/5 件寶物。')}
  if(!over&&S.day%20===0)showWarn()}
+var HINTS=[
+'旅人前輩斑駁的剪報：「……國家公園發現新品種蘭花，該地有數百種鳥類、蝴蝶、哺乳類動物，全年潮濕降雨豐沛，孕育出……」',
+'旅人前輩搜集的博物館摺頁：「……糞金龜將分辨滾成球狀推動並埋入地底，古埃及人便聯想太陽運行，賦予重生意味……」',
+'旅人前輩遊記：「……倫巴底鐵王冠/基督教聖物/八至九世紀製作/拿破崙加冕/現存米蘭……」',
+'旅人前輩明信片：「巨大又美麗的鹿在一片針葉林間的畫面」',
+'旅人前輩訪問學者的錄音：「……西伯利亞和北極地區的永凍層就像替長毛象按下時光暫停鍵一樣……」'];
+function pop(h,m,btns){document.getElementById('h3').textContent=h;document.getElementById('m3').innerHTML=m;
+ var b=document.getElementById('b3');b.innerHTML='';
+ btns.forEach(function(x){var e=document.createElement('button');e.textContent=x[0];if(x[2])e.className='b2';e.onclick=x[1];b.appendChild(e)});
+ document.getElementById('ov3').style.display='flex'}
+function closePop(){document.getElementById('ov3').style.display='none'}
+function askHint(){if(over)return;pop('🧳 旅人前輩','<p>確定要看旅人前輩的秘笈嗎？</p>',[['取消',closePop,1],['確定',giveHint]])}
+function giveHint(){
+ var miss=[];S.got.forEach(function(v,i){if(!v)miss.push(i)});
+ if(!miss.length){closePop();return}
+ if(S.hint<0||S.got[S.hint])S.hint=miss[Math.floor(Math.random()*miss.length)];
+ pop('📜 旅人前輩的秘笈','<p class="hq">'+HINTS[S.hint]+'</p>',[['關閉',closePop]])}
 function showWarn(){document.getElementById('om2').textContent='已經過了 '+S.day+' 天，快點找齊寶物，不然世界就要完蛋了！';document.getElementById('ov2').style.display='flex'}
 function closeWarn(){document.getElementById('ov2').style.display='none'}
 function showCard(){
@@ -168,8 +208,30 @@ document.addEventListener('keydown',function(e){
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
  if(document.getElementById('ov2').style.display==='flex'){if(e.key==='Enter'||e.key===' ')closeWarn();return}
  if(over)return;
+ if(document.body.classList.contains('home')||document.getElementById('ov3').style.display==='flex')return;
  if(e.key==='1')act('travel');else if(e.key==='2')act('explore')});
-init();
+// ===== 版本與最新消息（更新時只改這一區）=====
+var VERSION='v0.2.0';
+var NEWS=[ // 最新的放最上面
+ {d:'2026-12-11',t:'新增提示',b:'現在點選右上角的💡可以查看寶物線索。'},
+ {d:'2026-12-10',t:'快來拯救世界吧',b:'外星人的五件寶物上線啦！'},
+];
+function renderHome(){
+ document.getElementById('ver').textContent=VERSION;
+ var n=document.getElementById('news');n.innerHTML='';
+ NEWS.forEach(function(x){var d=document.createElement('div');d.className='nw';
+  var b=document.createElement('b');b.textContent=x.t;var s=document.createElement('small');s.textContent=x.d;
+  var p=document.createElement('div');p.textContent=x.b;d.appendChild(b);d.appendChild(s);d.appendChild(p);n.appendChild(d)})}
+function closeAll(){['ov','ov2','ov3'].forEach(function(i){document.getElementById(i).style.display='none'})}
+function goSolo(){location.hash='solo'}
+function askHome(){if(over){location.hash='home';return}
+ pop('🏠 回到首頁','<p>回到首頁會放棄目前進度，確定嗎？</p>',[['取消',closePop,1],['確定',function(){closePop();location.hash='home'}]])}
+function route(){
+ var solo=location.hash.slice(1)==='solo',b=document.body.classList;
+ if(!solo){closeAll();b.add('home')}
+ else if(b.contains('home')){b.remove('home');init()}}
+window.addEventListener('hashchange',route);
+renderHome();init();route();
 </script>
 </body>
 </html>
