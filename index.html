@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>外星人的五件寶物</title>
-<link rel="icon" type="image/x-icon" href="favicon.png"/>
 <meta name="claude:search" content="一款中文文字探索小遊戲。外星人要毀滅世界，玩家在各種氣候帶旅行與探險，管理飽足、水分、生命，蒐集五件稀有道具獻給外星人。像是生存類文字冒險或 roguelike 小遊戲。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -27,6 +26,7 @@ h1{font-size:20px;margin:0 0 4px}
 #card .ct{text-align:center;font-weight:700;font-size:17px}#card .cb{text-align:center;font-size:26px;font-weight:700;margin:6px 0 10px;color:#8a5a00}
 #card .cr{font-size:14px;line-height:1.5;padding:6px 0;border-top:1px dashed #c9a227}#card .tg{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}#card .tg span{background:#8a5a00;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
 #card .cr small{display:block;color:#7a6a40;font-size:12px}
+#card .cd.dead{background:linear-gradient(160deg,#eeeeee,#bdbdbd);border-color:#757575}#card .dead .cb{color:#444}#card .dead .cr{border-top-color:#757575}#card .dead .cr small{color:#555}
 kbd{font:inherit;font-size:12px;border:1px solid rgba(255,255,255,.6);border-radius:4px;padding:0 5px;margin-left:6px}
 .items{display:flex;gap:6px}
 .slot{flex:1;text-align:center;border:1px dashed var(--line);border-radius:8px;padding:8px 2px;font-size:11px;color:var(--mut)}
@@ -133,7 +133,7 @@ ice:['#E5EAF0','🧊','白茫茫的冰原，冷得連呼吸都結霜，遠處有
 var ITEMS=[['🌺','蘭花'],['🪲','聖甲蟲'],['👑','十字紋樣王冠'],['🦌','麋鹿角'],['🦣','永凍層長毛象牙']];
 var S,over,cur,TUT=false,tutWait=null,tf=null,ti=0;
 function clamp(v){return Math.max(0,Math.min(100,v))}
-function init(){S={hp:50,f:50,w:50,day:0,loc:'mon',got:[0,0,0,0,0],order:[],vis:{mon:1},stay:{},ev:{},low:0,hint:-1};over=false;
+function init(){S={hp:50,f:50,w:50,day:0,loc:'mon',got:[0,0,0,0,0],order:[],vis:{mon:1},stay:{},ev:{},low:0,mx:{},hint:-1};over=false;
  document.getElementById('ov').style.display='none';document.getElementById('ov2').style.display='none';document.getElementById('ov3').style.display='none';
  document.getElementById('log').innerHTML='';cur=null;
  log('世界即將被外星人毀滅！你從熱帶季風出發，去找祂鍾情的五件寶物吧。');render()}
@@ -142,6 +142,7 @@ function newDay(t){grp();var h=document.createElement('p');h.className='dh';h.te
 function log(t,c){if(!cur)grp();var p=document.createElement('p');if(c)p.className=c;p.textContent=t;cur.appendChild(p)}
 function fx(t,hp,f,w){
  S.ev[t]=(S.ev[t]||0)+1;
+ if(hp<0)S.cs.hp=t;if(f<0)S.cs.f=t;if(w!=='M'&&w<0)S.cs.w=t;
  S.hp=clamp(S.hp+hp);S.f=clamp(S.f+f);S.w=w==='M'?100:clamp(S.w+w);
  var parts=[];if(hp)parts.push('生命'+(hp>0?'+':'')+hp);if(f)parts.push('飽足'+(f>0?'+':'')+f);
  if(w)parts.push(w==='M'?'水分補滿':'水分'+(w>0?'+':'')+w);
@@ -150,6 +151,7 @@ function fx(t,hp,f,w){
 function pick(){var r=Math.random()*100,s=0,k;for(k in L){s+=L[k].p;if(r<s)return k}return 'mon'}
 function act(type){
  if(over)return;
+ S.cs={};
  S.day++;
  if(type==='travel'){S.loc=TUT?'rain':pick();var l=L[S.loc];newDay('第'+S.day+'天：旅行到了「'+l.n+'」。');
   l.a.forEach(function(a){fx(a[0],a[1],a[2],a[3])})}
@@ -162,13 +164,13 @@ function act(type){
  if(DAILY_COST.f||DAILY_COST.w){S.f=clamp(S.f-DAILY_COST.f);S.w=clamp(S.w-DAILY_COST.w)}
  render();
  if(S.got.every(Boolean)){end('🎉 世界得救了！','你獻上五件寶物，外星人心滿意足地離開了。');showCard()}
- else if(S.hp<=0||S.f<=0||S.w<=0){var why=S.hp<=0?'生命耗盡':S.f<=0?'餓死了':'渴死了';
-  end('💀 你死了','原因：'+why+'。存活 '+S.day+' 天，蒐集 '+S.got.filter(Boolean).length+'/5 件寶物。')}
- if(!over&&S.day%20===0)showWarn();
+ else if(S.hp<=0||S.f<=0||S.w<=0){var dk=S.hp<=0?'hp':S.f<=0?'f':'w';
+  end('💀 你死了','');showCard(true,S.cs[dk]||(dk==='hp'?'生命耗盡':dk==='f'?'飢餓':'口渴'))}
+ if(!over&&S.day%30===0)showWarn();
  if(TUT&&tutWait===type)tutNext()}
 var HINTS=[
 '旅人前輩斑駁的剪報：「……國家公園發現新品種蘭花，該地有數百種鳥類、蝴蝶、哺乳類動物，全年潮濕降雨豐沛，孕育出……」',
-'旅人前輩搜集的博物館摺頁：「……糞金龜將分辨滾成球狀推動並埋入地底，古埃及人便聯想太陽運行，賦予重生意味……」',
+'旅人前輩搜集的博物館摺頁：「……糞金龜將糞便滾成球狀推動並埋入地底，古埃及人便聯想太陽運行，賦予重生意味……」',
 '旅人前輩遊記：「……倫巴底鐵王冠/基督教聖物/八至九世紀製作/拿破崙加冕/現存米蘭……」',
 '旅人前輩明信片：「巨大又美麗的鹿在一片針葉林間的畫面」',
 '旅人前輩訪問學者的錄音：「……西伯利亞和北極地區的永凍層就像替長毛象按下時光暫停鍵一樣……」'];
@@ -185,12 +187,13 @@ function giveHint(){
  pop('📜 旅人前輩的秘笈','<p class="hq">'+HINTS[S.hint]+'</p>',[['關閉',closePop]])}
 function showWarn(){document.getElementById('om2').textContent='已經過了 '+S.day+' 天，快點找齊寶物，不然世界就要完蛋了！';document.getElementById('ov2').style.display='flex'}
 function closeWarn(){document.getElementById('ov2').style.display='none'}
-function showCard(){
+function showCard(dead,cause){
  var k,bl,bs=0,en,ec=0,nv=Object.keys(S.vis).length,tot=Object.keys(L).length;
  for(k in S.stay)if(S.stay[k]>bs){bs=S.stay[k];bl=k}
  for(k in S.ev)if(S.ev[k]>ec){ec=S.ev[k];en=k}
  var tg=[];
  if(S.low)tg.push('#極限生存');
+ if(S.mx.all)tg.push('#狀態滿滿');
  for(k in S.stay)if(S.stay[k]>20){tg.push('#差點定居');break}
  if(nv===tot)tg.push('#環遊世界');
  if(S.day<=30)tg.push('#速通玩家');
@@ -199,6 +202,13 @@ function showCard(){
  if(!tg.length)tg.push('#平凡人');
  var nm=function(i){return ITEMS[i][0]+' '+ITEMS[i][1]};
  var r=function(a,b,s){return '<div class="cr">'+a+'<b>'+b+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'};
+ if(dead){document.getElementById('card').innerHTML='<div class="cd dead"><div class="ct">💀 冒險終點紀錄</div><div class="cb">存活 '+S.day+' 天</div>'
+ +r('死因：','　'+cause)
+ +r('蒐集進度：','　'+S.got.filter(Boolean).length+'/5 個寶物')
+ +r('總共經過 ','　'+nv+' 個不同的氣候帶','地球探索比例 '+Math.round(nv/tot*100)+'%（'+nv+'/'+tot+'）')
+ +r('待最久的地方：','　'+L[bl].n+' '+bs+' 天')
+ +r('觸發最多次的事件：','　'+(en||'無'),en?'共 '+ec+' 次':'')
+ +'</div><small style="color:var(--mut)">可截圖保存這張紀錄</small>';return}
  document.getElementById('card').innerHTML='<div class="cd"><div class="ct">🏆 拯救世界紀念卡</div><div class="cb">花費 '+S.day+' 天蒐集</div>'
  +r('第一個蒐集到的是：','　'+nm(S.order[0]))
  +r('最後一個蒐集到的是：','　'+nm(S.order[4]))
@@ -210,6 +220,7 @@ function end(t,m){document.getElementById('card').innerHTML='';over=true;documen
 function render(){
  var g=function(i){return document.getElementById(i)};
  if(S.hp<=10||S.f<=10||S.w<=10)S.low=1;
+ if(S.hp>=100&&S.f>=100&&S.w>=100)S.mx.all=1;
  var sc=SC[S.loc];g('scene').style.background=sc[0];g('sem').textContent=sc[1];g('sname').textContent=L[S.loc].n;g('sdesc').textContent=sc[2];
  g('loc').textContent='📍 '+L[S.loc].n;g('day').textContent='第 '+S.day+' 天';
  [['hp',S.hp],['fd',S.f],['wt',S.w]].forEach(function(x){g('b'+x[0]).style.width=x[1]+'%';g('v'+x[0]).textContent=x[1]});
@@ -221,9 +232,10 @@ document.addEventListener('keydown',function(e){
  if(TUT||document.body.classList.contains('home')||document.getElementById('ov3').style.display==='flex')return;
  if(e.key==='1')act('travel');else if(e.key==='2')act('explore')});
 // ===== 版本與最新消息（更新時只改這一區）=====
-var VERSION='v0.3.0';
+var VERSION='v0.4.0';
 var NEWS=[ // 最新的放最上面
- {d:'2026-12-11',t:'新手教學模式上線',b:'現在多了新手教學模式，讓前輩帶著你蒐集寶物。'},
+ {d:'2026-12-12',t:'新增死亡圖卡',b:'死掉也有圖卡囉！順便修了錯字、教導外星人何謂耐心，還增加了新的稱號！'},
+ {d:'2026-12-11',t:'新手教學上線',b:'首頁新增「新手教學」，跟著指引認識遊戲介面與玩法。'},
  {d:'2026-12-11',t:'新增提示',b:'現在點選右上角的💡可以查看寶物線索。'},
  {d:'2026-12-10',t:'快來拯救世界吧',b:'外星人的五件寶物上線啦！'},
 ];
