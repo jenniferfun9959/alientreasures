@@ -93,6 +93,8 @@ body.tut #hb{display:none}body.tut #bk{z-index:16}
 <div id="ov"><div><h2 id="ot"></h2><p id="om"></p><div id="card"></div><button onclick="init()">重新開始</button></div></div>
 <script>
 // 每次旅行或探險額外消耗（預設 0，想增加難度可改這裡）
+// 寶物探險取得機率（原本 0.10）
+var ITEM_RATE=0.12;
 var DAILY_COST={f:0,w:0};
 // 抵達效果格式：[文字, 生命, 飽足, 水分]；水分 'M' = 補滿到100
 var L={
@@ -133,7 +135,7 @@ ice:['#E5EAF0','🧊','白茫茫的冰原，冷得連呼吸都結霜，遠處有
 var ITEMS=[['🌺','蘭花'],['🪲','聖甲蟲'],['👑','十字紋樣王冠'],['🦌','麋鹿角'],['🦣','永凍層長毛象牙']];
 var S,over,cur,TUT=false,tutWait=null,tf=null,ti=0;
 function clamp(v){return Math.max(0,Math.min(100,v))}
-function init(){S={hp:50,f:50,w:50,day:0,loc:'mon',got:[0,0,0,0,0],order:[],vis:{mon:1},stay:{},ev:{},low:0,mx:{},hint:-1};over=false;
+function init(){S={hp:70,f:70,w:70,day:0,loc:'mon',got:[0,0,0,0,0],order:[],vis:{mon:1},stay:{},ev:{},low:0,mx:{},hint:-1};over=false;
  document.getElementById('ov').style.display='none';document.getElementById('ov2').style.display='none';document.getElementById('ov3').style.display='none';
  document.getElementById('log').innerHTML='';cur=null;
  log('世界即將被外星人毀滅！你從熱帶季風出發，去找祂鍾情的五件寶物吧。');render()}
@@ -157,7 +159,7 @@ function act(type){
   l.a.forEach(function(a){fx(a[0],a[1],a[2],a[3])})}
  else{var l=L[S.loc];newDay('第'+S.day+'天：在「'+l.n+'」探險。');
   var got=false;
-  if(l.it!==undefined&&!S.got[l.it]&&(TUT?tf==='item':Math.random()<.1)){S.got[l.it]=1;got=true;S.order.push(l.it);
+  if(l.it!==undefined&&!S.got[l.it]&&(TUT?tf==='item':Math.random()<ITEM_RATE)){S.got[l.it]=1;got=true;S.order.push(l.it);
    log('✨ 你找到了【'+ITEMS[l.it][1]+'】！',"i")}
   if(!got){var e=l.e;if(TUT?tf==='event':Math.random()<e[1])fx(e[0],e[2],e[3],e[4]);else log('什麼事也沒發生。')}}
  S.stay[S.loc]=(S.stay[S.loc]||0)+1;S.vis[S.loc]=1;
@@ -232,8 +234,9 @@ document.addEventListener('keydown',function(e){
  if(TUT||document.body.classList.contains('home')||document.getElementById('ov3').style.display==='flex')return;
  if(e.key==='1')act('travel');else if(e.key==='2')act('explore')});
 // ===== 版本與最新消息（更新時只改這一區）=====
-var VERSION='v0.4.0';
+var VERSION='v0.4.1';
 var NEWS=[ // 最新的放最上面
+ {d:'2026-12-13',t:'平衡調整',b:'做了超過十萬次的遊玩測試......當然，是用程式跑的！總之現在變簡單了！'},
  {d:'2026-12-12',t:'新增死亡圖卡',b:'死掉也有圖卡囉！順便修了錯字、教導外星人何謂耐心，還增加了新的稱號！'},
  {d:'2026-12-11',t:'新手教學上線',b:'首頁新增「新手教學」，跟著指引認識遊戲介面與玩法。'},
  {d:'2026-12-11',t:'新增提示',b:'現在點選右上角的💡可以查看寶物線索。'},
