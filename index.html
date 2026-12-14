@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>外星人的五件寶物</title>
+<link rel="icon" type="image/x-icon" href="favicon.png"/>
 <meta name="claude:search" content="一款中文文字探索小遊戲。外星人要毀滅世界，玩家在各種氣候帶旅行與探險，管理飽足、水分、生命，蒐集五件稀有道具獻給外星人。像是生存類文字冒險或 roguelike 小遊戲。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -64,7 +65,7 @@ body.tut #hb{display:none}body.tut #bk{z-index:16}
 <section id="home">
 <h1>👽 外星人的五件寶物</h1>
 <div class="sub">世界即將毀滅，蒐集五件寶物獻給外星人吧！<span class="vb" id="ver"></span></div>
-<div class="card"><b>選擇模式</b><div class="mm">
+<div class="card"><b> </b><div class="mm">
 <button id="tutbtn" onclick="goTut()">🎓 新手教學<small>讓前輩帶著你認識遊戲玩法</small></button>
 <button onclick="goSolo()">🧭 單人探索<small>獨自旅行探險，成為世界的英雄。</small></button>
 <button disabled>⚔️ 模擬競爭對手<small>尚未開放，敬請期待。</small></button>
@@ -234,7 +235,7 @@ document.addEventListener('keydown',function(e){
  if(TUT||document.body.classList.contains('home')||document.getElementById('ov3').style.display==='flex')return;
  if(e.key==='1')act('travel');else if(e.key==='2')act('explore')});
 // ===== 版本與最新消息（更新時只改這一區）=====
-var VERSION='v0.4.1';
+var VERSION='v0.4.2';
 var NEWS=[ // 最新的放最上面
  {d:'2026-12-13',t:'平衡調整',b:'做了超過十萬次的遊玩測試......當然，是用程式跑的！總之現在變簡單了！'},
  {d:'2026-12-12',t:'新增死亡圖卡',b:'死掉也有圖卡囉！順便修了錯字、教導外星人何謂耐心，還增加了新的稱號！'},
