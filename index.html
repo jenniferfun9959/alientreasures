@@ -71,6 +71,7 @@ body.tut #hb{display:none}body.tut #bk{z-index:16}
 <button disabled>⚔️ 模擬競爭對手<small>尚未開放，敬請期待。</small></button>
 </div></div>
 <div class="card" style="margin-top:16px"><b>📢 最新消息</b><div id="news"></div></div>
+<div class="sub" style="margin-top:28px;font-size:11px">Created by Cheng-Fang, Hsieh</div>
 </section>
 <main>
 <div id="t-head"><h1>👽 外星人的五件寶物</h1>
@@ -201,6 +202,8 @@ function showCard(dead,cause){
  if(nv===tot)tg.push('#環遊世界');
  if(S.day<=30)tg.push('#速通玩家');
  if((S.ev['被北極熊追殺']||0)+(S.ev['被獅子追殺']||0)>5)tg.push('#肥美獵物');
+ if((S.ev['不小心走進薰衣草園']||0)>5)tg.push('#你是蝴蝶');
+ if((S.ev['潛入金字塔獲得神秘力量']||0)>3)tg.push('#考古學家');
  if(S.day>100)tg.push('#遲交大王');
  if(!tg.length)tg.push('#平凡人');
  var nm=function(i){return ITEMS[i][0]+' '+ITEMS[i][1]};
@@ -235,8 +238,9 @@ document.addEventListener('keydown',function(e){
  if(TUT||document.body.classList.contains('home')||document.getElementById('ov3').style.display==='flex')return;
  if(e.key==='1')act('travel');else if(e.key==='2')act('explore')});
 // ===== 版本與最新消息（更新時只改這一區）=====
-var VERSION='v0.4.2';
+var VERSION='v0.4.3';
 var NEWS=[ // 最新的放最上面
+ {d:'2026-12-14',t:'新增稱號',b:'多了2個稱號。'},
  {d:'2026-12-13',t:'平衡調整',b:'做了超過十萬次的遊玩測試......當然，是用程式跑的！總之現在變簡單了！'},
  {d:'2026-12-12',t:'新增死亡圖卡',b:'死掉也有圖卡囉！順便修了錯字、教導外星人何謂耐心，還增加了新的稱號！'},
  {d:'2026-12-11',t:'新手教學上線',b:'首頁新增「新手教學」，跟著指引認識遊戲介面與玩法。'},
