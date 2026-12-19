@@ -68,6 +68,7 @@ body.tut #hb{display:none}body.tut #bk{z-index:16}
 <div class="card"><b> </b><div class="mm">
 <button id="tutbtn" onclick="goTut()">🎓 新手教學<small>讓前輩帶著你認識遊戲玩法</small></button>
 <button onclick="goSolo()">🧭 單人探索<small>獨自旅行探險，成為世界的英雄。</small></button>
+<button onclick="goTopo()">🗺️ 拓樸關係模式<small>任意門遭到破壞，只能旅行到鄰近地區。</small></button>
 <button disabled>⚔️ 模擬競爭對手<small>尚未開放，敬請期待。</small></button>
 </div></div>
 <div class="card" style="margin-top:16px"><b>📢 最新消息</b><div id="news"></div></div>
@@ -136,12 +137,63 @@ tun:['#D4DFE5','❄️','凍土一望無際，只有苔蘚貼著地面，風颳�
 ice:['#E5EAF0','🧊','白茫茫的冰原，冷得連呼吸都結霜，遠處有巨大的白色身影在晃動。']
 };
 var ITEMS=[['🌺','蘭花'],['🪲','聖甲蟲'],['👑','十字紋樣王冠'],['🦌','麋鹿角'],['🦣','永凍層長毛象牙']];
-var S,over,cur,TUT=false,tutWait=null,tf=null,ti=0;
+// ===== 拓樸關係模式：實際地點 → [氣候帶代碼, 相鄰地點]（相鄰已補成雙向）=====
+var PL={'格陵蘭內陸':['ice',["加拿大北部", "西伯利亞北部"]],
+'加拿大北部':['tun',["格陵蘭內陸", "加拿大", "西伯利亞北部"]],
+'加拿大西岸':['oce',["加拿大", "加州沿海"]],
+'加州沿海':['med',["加拿大西岸", "加拿大", "美國中西部草原", "大盆地沙漠"]],
+'大盆地沙漠':['cds',["加州沿海", "美國中西部草原", "契瓦瓦沙漠"]],
+'契瓦瓦沙漠':['des',["大盆地沙漠", "美國中西部草原", "美國中南方", "中美洲"]],
+'美國中南方':['hum',["契瓦瓦沙漠", "美國中部", "美國東北部", "中美洲"]],
+'美國中部':['dwc',["加拿大", "美國中西部草原", "美國東北部", "美國中南方"]],
+'美國東北部':['con',["加拿大", "美國中部", "美國中南方"]],
+'美國中西部草原':['ste',["加州沿海", "大盆地沙漠", "契瓦瓦沙漠", "美國中部"]],
+'加拿大':['sub',["加拿大北部", "加拿大西岸", "加州沿海", "美國中部", "美國東北部"]],
+'中美洲':['sav',["美國中南方", "契瓦瓦沙漠", "亞馬遜盆地", "阿塔卡瑪沙漠"]],
+'亞馬遜盆地':['rain',["中美洲", "阿塔卡瑪沙漠", "巴西中部"]],
+'阿塔卡瑪沙漠':['des',["中美洲", "亞馬遜盆地", "巴西中部", "阿根廷北部", "智利中部"]],
+'巴西中部':['sav',["亞馬遜盆地", "阿塔卡瑪沙漠", "阿根廷北部", "阿根廷東北部"]],
+'阿根廷北部':['ste',["巴西中部", "阿塔卡瑪沙漠", "智利中部", "阿根廷東北部", "巴塔哥尼亞沙漠"]],
+'阿根廷東北部':['hum',["巴西中部", "阿根廷北部"]],
+'巴塔哥尼亞沙漠':['cds',["阿根廷北部", "智利中部", "智利南部"]],
+'智利中部':['med',["阿塔卡瑪沙漠", "阿根廷北部", "巴塔哥尼亞沙漠", "智利南部"]],
+'智利南部':['oce',["智利中部", "巴塔哥尼亞沙漠", "南極洲"]],
+'西伯利亞北部':['tun',["格陵蘭內陸", "加拿大北部", "西伯利亞"]],
+'西伯利亞':['sub',["西伯利亞北部", "中歐", "東歐", "中亞草原", "中國東北方"]],
+'西歐':['oce',["中歐", "南歐"]],
+'中歐':['con',["西歐", "西伯利亞", "東歐", "南歐"]],
+'東歐':['dwc',["中歐", "西伯利亞", "中亞草原"]],
+'南歐':['med',["西歐", "中歐", "中亞草原", "阿拉伯半島", "北撒哈拉草原", "撒哈拉沙漠"]],
+'北撒哈拉草原':['ste',["南歐", "撒哈拉沙漠"]],
+'撒哈拉沙漠':['des',["北撒哈拉草原", "南歐", "阿拉伯半島", "撒赫爾地區"]],
+'撒赫爾地區':['ste',["撒哈拉沙漠", "阿拉伯半島", "剛果盆地", "中非"]],
+'剛果盆地':['rain',["撒赫爾地區", "中非"]],
+'中非':['sav',["撒赫爾地區", "剛果盆地", "波札那"]],
+'波札那':['ste',["中非", "納米比沙漠", "開普敦"]],
+'納米比沙漠':['des',["波札那"]],
+'開普敦':['med',["波札那", "南極洲"]],
+'南極洲':['ice',["智利南部", "開普敦"]],
+'阿拉伯半島':['des',["撒哈拉沙漠", "撒赫爾地區", "南歐", "中亞草原"]],
+'中亞草原':['ste',["阿拉伯半島", "南歐", "東歐", "西伯利亞", "中國東北方", "中國中南方", "印度", "戈壁沙漠", "卡拉庫姆沙漠"]],
+'卡拉庫姆沙漠':['cds',["中亞草原"]],
+'戈壁沙漠':['cds',["中亞草原"]],
+'印度':['mon',["中亞草原", "中國中南方", "中南半島"]],
+'中南半島':['mon',["印度", "中國中南方", "菲律賓", "南洋群島"]],
+'臺灣':['mon',["中國中南方", "菲律賓"]],
+'南洋群島':['rain',["菲律賓", "中南半島"]],
+'菲律賓':['mon',["臺灣", "中南半島", "南洋群島"]],
+'中國中南方':['mon',["中國東北方", "中亞草原", "印度", "中南半島", "臺灣"]],
+'中國東北方':['tms',["西伯利亞", "中亞草原", "朝鮮半島", "日本", "中國中南方"]],
+'朝鮮半島':['tms',["中國東北方", "日本"]],
+'日本':['tms',["中國東北方", "朝鮮半島"]]};
+var TOPO_START='臺灣';
+var S,over,cur,TUT=false,TOPO=false,menuNb=null,tutWait=null,tf=null,ti=0;
+function pn(){return TOPO?S.place+'（'+L[S.loc].n+'）':L[S.loc].n}
 function clamp(v){return Math.max(0,Math.min(100,v))}
-function init(){S={hp:70,f:70,w:70,day:0,loc:'mon',got:[0,0,0,0,0],order:[],vis:{mon:1},stay:{},ev:{},low:0,mx:{},pity:{},hint:-1};over=false;
+function init(){S={hp:70,f:70,w:70,day:0,loc:'mon',place:TOPO?TOPO_START:null,got:[0,0,0,0,0],order:[],vis:{mon:1},stay:{},ev:{},low:0,mx:{},pity:{},hint:-1};over=false;
  document.getElementById('ov').style.display='none';document.getElementById('ov2').style.display='none';document.getElementById('ov3').style.display='none';
  document.getElementById('log').innerHTML='';cur=null;
- log('世界即將被外星人毀滅！你從熱帶季風出發，去找祂鍾情的五件寶物吧。');render()}
+ log('世界即將被外星人毀滅！你從'+(TOPO?TOPO_START+'（熱帶季風）':'熱帶季風')+'出發，去找祂鍾情的五件寶物吧。');render()}
 function grp(){cur=document.createElement('div');cur.className='dg';var d=document.getElementById('log');d.insertBefore(cur,d.firstChild)}
 function newDay(t){grp();var h=document.createElement('p');h.className='dh';h.textContent=t;cur.appendChild(h)}
 function log(t,c){if(!cur)grp();var p=document.createElement('p');if(c)p.className=c;p.textContent=t;cur.appendChild(p)}
@@ -154,13 +206,14 @@ function fx(t,hp,f,w){
  var bad=(hp<0||f<0||(w!=='M'&&w<0));
  log(t+(parts.length?'（'+parts.join('、')+'）':''),bad?'r':'g')}
 function pick(){var r=Math.random()*100,s=0,k;for(k in L){s+=L[k].p;if(r<s)return k}return 'mon'}
-function act(type){
+function act(type,dest){
  if(over)return;
+ if(type==='travel'&&TOPO&&!dest){openTravel();return}
  S.cs={};
  S.day++;
- if(type==='travel'){S.loc=TUT?'rain':pick();var l=L[S.loc];newDay('第'+S.day+'天：旅行到了「'+l.n+'」。');
+ if(type==='travel'){if(TOPO){S.place=dest;S.loc=PL[dest][0]}else S.loc=TUT?'rain':pick();var l=L[S.loc];newDay('第'+S.day+'天：旅行到了'+(TOPO?pn():'「'+l.n+'」')+'。');
   l.a.forEach(function(a){fx(a[0],a[1],a[2],a[3])})}
- else{var l=L[S.loc];newDay('第'+S.day+'天：在「'+l.n+'」探險。');
+ else{var l=L[S.loc];newDay('第'+S.day+'天：在「'+pn()+'」探險。');
   var got=false;
   var itemHere=l.it!==undefined&&!S.got[l.it],pc=S.pity[S.loc]||0;
   if(itemHere&&(TUT?tf==='item':Math.random()<(pc>=PITY_SURE?1:pc>=PITY_BOOST?PITY_RATE:ITEM_RATE))){S.got[l.it]=1;got=true;S.order.push(l.it);
@@ -181,11 +234,15 @@ var HINTS=[
 '旅人前輩遊記：「……倫巴底鐵王冠/基督教聖物/八至九世紀製作/拿破崙加冕/現存米蘭……」',
 '旅人前輩明信片：「巨大又美麗的鹿在一片針葉林間的畫面」',
 '旅人前輩訪問學者的錄音：「……西伯利亞和北極地區的永凍層就像替長毛象按下時光暫停鍵一樣……」'];
-function pop(h,m,btns){document.getElementById('h3').textContent=h;document.getElementById('m3').innerHTML=m;
+function openTravel(){var nb=PL[S.place][1];
+ pop('🧭 要前往哪裡？','<p class="hq" style="text-align:center">任意門遭到破壞，只能旅行到鄰近地區。</p>',
+  nb.map(function(n,i){return [(i+1)+'. '+n,function(){closePop();act('travel',n)}]}).concat([['取消',closePop,1]]));
+ document.getElementById('b3').style.flexDirection='column';menuNb=nb}
+function pop(h,m,btns){menuNb=null;document.getElementById('b3').style.flexDirection='';document.getElementById('h3').textContent=h;document.getElementById('m3').innerHTML=m;
  var b=document.getElementById('b3');b.innerHTML='';
  btns.forEach(function(x){var e=document.createElement('button');e.textContent=x[0];if(x[2])e.className='b2';e.onclick=x[1];b.appendChild(e)});
  document.getElementById('ov3').style.display='flex'}
-function closePop(){document.getElementById('ov3').style.display='none'}
+function closePop(){menuNb=null;document.getElementById('ov3').style.display='none'}
 function askHint(){if(over)return;pop('🧳 旅人前輩','<p>確定要看旅人前輩的秘笈嗎？</p>',[['取消',closePop,1],['確定',giveHint]])}
 function giveHint(){
  var miss=[];S.got.forEach(function(v,i){if(!v)miss.push(i)});
@@ -230,20 +287,22 @@ function render(){
  var g=function(i){return document.getElementById(i)};
  if(S.hp<=10||S.f<=10||S.w<=10)S.low=1;
  if(S.hp>=100&&S.f>=100&&S.w>=100)S.mx.all=1;
- var sc=SC[S.loc];g('scene').style.background=sc[0];g('sem').textContent=sc[1];g('sname').textContent=L[S.loc].n;g('sdesc').textContent=sc[2];
- g('loc').textContent='📍 '+L[S.loc].n;g('day').textContent='第 '+S.day+' 天';
+ var sc=SC[S.loc];g('scene').style.background=sc[0];g('sem').textContent=sc[1];g('sname').textContent=pn();g('sdesc').textContent=sc[2];
+ g('loc').textContent='📍 '+pn();g('day').textContent='第 '+S.day+' 天';
  [['hp',S.hp],['fd',S.f],['wt',S.w]].forEach(function(x){g('b'+x[0]).style.width=x[1]+'%';g('v'+x[0]).textContent=x[1]});
  g('items').innerHTML=ITEMS.map(function(it,i){return '<div class="slot'+(S.got[i]?' on':'')+'"><em>'+it[0]+'</em>'+it[1]+'</div>'}).join('')}
 document.addEventListener('keydown',function(e){
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
  if(document.getElementById('ov2').style.display==='flex'){if(e.key==='Enter'||e.key===' ')closeWarn();return}
  if(over)return;
- if(TUT||document.body.classList.contains('home')||document.getElementById('ov3').style.display==='flex')return;
+ if(document.getElementById('ov3').style.display==='flex'){if(menuNb&&/^[1-9]$/.test(e.key)&&menuNb[+e.key-1]){var d=menuNb[+e.key-1];closePop();act('travel',d)}return}
+ if(TUT||document.body.classList.contains('home'))return;
  if(e.key==='1')act('travel');else if(e.key==='2')act('explore')});
 // ===== 版本與最新消息（更新時只改這一區）=====
-var VERSION='v0.4.4';
+var VERSION='v0.5.0';
 var NEWS=[ // 最新的放最上面
- {d:'2026-12-15',t:'新增保底機制',b:'幸運女神看見了你努力不屑的探險，決定出手幫助你。'},
+ {d:'2026-12-19',t:'新增拓樸關係模式',b:'旅行地點不再隨機，而是開放從鄰近地點選擇，是時候驗收你的世界地理知識了！'},
+ {d:'2026-12-15',t:'新增保底機制',b:'幸運女神看見了你努力不懈的探險，決定出手幫助你。'},
  {d:'2026-12-14',t:'新增稱號',b:'多了2個酷酷的稱號等你來發現。'},
  {d:'2026-12-13',t:'平衡調整',b:'做了超過十萬次的遊玩測試......當然，是用程式跑的！總之現在變簡單了！'},
  {d:'2026-12-12',t:'新增死亡圖卡',b:'死掉也有圖卡囉！順便修了錯字、教導外星人何謂耐心，還增加了新的稱號！'},
@@ -259,6 +318,7 @@ function renderHome(){
   var p=document.createElement('div');p.textContent=x.b;d.appendChild(b);d.appendChild(s);d.appendChild(p);n.appendChild(d)})}
 function closeAll(){['ov','ov2','ov3'].forEach(function(i){document.getElementById(i).style.display='none'})}
 function goSolo(){location.hash='solo'}
+function goTopo(){location.hash='topo'}
 function askHome(){if(over){location.hash='home';return}
  pop('🏠 回到首頁','<p>回到首頁會放棄目前進度，確定嗎？</p>',[['取消',closePop,1],['確定',function(){closePop();location.hash='home'}]])}
 function goTut(){location.hash='tutorial'}
@@ -311,9 +371,9 @@ function tutFinish(){TUT=false;
  pop('🎓 教學完成','<p class="hq">新手教學結束了，回到首頁開始真正的冒險吧！</p>',[['回到首頁',function(){closePop();location.hash='home'}]])}
 window.addEventListener('resize',tutPos);window.addEventListener('scroll',tutPos);
 function route(){
- var h=location.hash.slice(1),b=document.body.classList,play=h==='solo'||h==='tutorial',tu=h==='tutorial';
- if(!play){tutEnd();TUT=false;b.remove('tut');closeAll();b.add('home');renderHome()}
- else if(b.contains('home')||tu!==TUT){b.remove('home');tutEnd();TUT=tu;b.toggle('tut',tu);init();if(tu)tutStart()}}
+ var h=location.hash.slice(1),b=document.body.classList,play=h==='solo'||h==='tutorial'||h==='topo',tu=h==='tutorial',tp=h==='topo';
+ if(!play){tutEnd();TUT=false;TOPO=false;b.remove('tut');closeAll();b.add('home');renderHome()}
+ else if(b.contains('home')||tu!==TUT||tp!==TOPO){b.remove('home');tutEnd();TUT=tu;TOPO=tp;b.toggle('tut',tu);init();if(tu)tutStart()}}
 window.addEventListener('hashchange',route);
 renderHome();init();route();
 </script>
